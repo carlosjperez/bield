@@ -50,7 +50,10 @@ func TestSecure_node(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.CommandContext(t.Context(), node, "-e", nodeServer, certFile, keyFile) //nolint:gosec // G204: see above.
+	// The timeout also ends the read of the address, if Node.js never says it.
+	serving, stop := context.WithTimeout(t.Context(), 30*time.Second)
+	defer stop()
+	cmd := exec.CommandContext(serving, node, "-e", nodeServer, certFile, keyFile) //nolint:gosec // G204: see above.
 	cmd.Stderr = t.Output()
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
